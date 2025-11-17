@@ -1,0 +1,676 @@
+{% extends "admin/base.html" %}
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --radius: 20px;
+    --shadow: 0 12px 32px -8px rgba(0,0,0,0.08), 0 6px 16px -6px rgba(0,0,0,0.06);
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .page-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin: 0 0 2rem;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.8px;
+  }
+
+  .users-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.8rem;
+  }
+
+  .user-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    padding: 1.8rem;
+    border: 1.8px solid var(--color-border);
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .user-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 6px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .user-card:hover::before {
+    opacity: 1;
+  }
+
+  .user-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px -12px rgba(16, 185, 129, 0.2);
+    border-color: var(--color-primary);
+  }
+
+  .user-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 0.5rem;
+  }
+
+  .user-email {
+    font-size: 0.96rem;
+    color: var(--color-text-muted);
+    margin: 0 0 1rem;
+  }
+
+  .user-badges {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 0.35rem 0.85rem;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .badge.admin {
+    background: #e0e7ff;
+    color: #4f46e5;
+  }
+
+  .badge.user {
+    background: #f0fdf4;
+    color: #166534;
+  }
+
+  .badge.active {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .badge.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .btn-edit,
+  .btn-delete {
+    flex: 1;
+    padding: 0.55rem 1rem;
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-edit {
+    background: #eef2ff;
+    color: #4f46e5;
+    border: 1.8px solid #c7d2fe;
+  }
+
+  .btn-edit:hover {
+    background: #e0e7ff;
+    border-color: #a5b4fc;
+    transform: translateY(-2px);
+  }
+
+  .btn-delete {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1.8px solid #fecaca;
+  }
+
+  .btn-delete:hover {
+    background: #fecaca;
+    border-color: #f87171;
+    transform: translateY(-2px);
+  }
+
+  /* ========================================
+     MODALS – Unified & Animated
+  ======================================== */
+  .modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 15, 20, 0.88);
+    backdrop-filter: blur(12px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .modal.show {
+    display: flex;
+    opacity: 1;
+  }
+
+  .modal-content {
+    background: var(--color-surface);
+    padding: 2.8rem 2.2rem;
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 540px;
+    box-shadow: var(--shadow), var(--glow-primary);
+    border: 1px solid var(--color-border);
+    animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-content::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 6px;
+    background: var(--gradient-primary);
+  }
+
+  @keyframes modalPop {
+    0% { transform: scale(0.7) translateY(50px); opacity: 0; }
+    70% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.8rem;
+  }
+
+  .modal-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin: 0;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    padding: 0.4rem;
+    border-radius: 12px;
+    transition: var(--transition);
+  }
+
+  .close-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--color-danger);
+  }
+
+  .user-details {
+    display: grid;
+    gap: 1.2rem;
+    font-size: 0.98rem;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .detail-value {
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .form-select {
+    height: 48px;
+    padding: 0 1rem;
+    border: 1.8px solid var(--color-border);
+    border-radius: 14px;
+    font-size: 0.96rem;
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    transition: var(--transition);
+  }
+
+  .form-select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background: var(--color-surface);
+    box-shadow: var(--glow-primary);
+  }
+
+  .status-toggle {
+    padding: 0.65rem 1.2rem;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: var(--transition);
+    min-width: 110px;
+  }
+
+  .status-toggle.enable {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .status-toggle.disable {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .status-toggle:hover {
+    transform: translateY(-2px);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .btn-delete-user,
+  .btn-save-user {
+    flex: 1;
+    padding: 0.85rem 1.2rem;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.96rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-delete-user {
+    background: var(--color-danger);
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+  }
+
+  .btn-delete-user:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+  }
+
+  .btn-save-user {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: 0 6px 18px var(--color-primary-shadow);
+  }
+
+  .btn-save-user:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px var(--color-primary-shadow);
+  }
+
+  /* Delete Modal */
+  #deleteConfirmModal .modal-content {
+    max-width: 460px;
+    text-align: center;
+  }
+
+  #deleteConfirmModal .modal-title {
+    font-size: 1.65rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .delete-warning {
+    color: var(--color-text-muted);
+    font-size: 0.98rem;
+    margin: 1rem 0 2rem;
+    line-height: 1.5;
+  }
+
+  .delete-user-name {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .delete-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .btn-cancel-delete,
+  .btn-confirm-delete {
+    flex: 1;
+    padding: 0.85rem 1.2rem;
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 0.96rem;
+    cursor: pointer;
+    transition: var(--transition);
+    min-width: 110px;
+  }
+
+  .btn-cancel-delete {
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    border: 1.8px solid var(--color-border);
+  }
+
+  .btn-cancel-delete:hover {
+    background: #e2e8f0;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .btn-confirm-delete {
+    background: var(--color-danger);
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+  }
+
+  .btn-confirm-delete:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .users-grid {
+      grid-template-columns: 1fr;
+    }
+    .card-actions {
+      flex-direction: column;
+    }
+    .modal-actions {
+      flex-direction: column;
+    }
+    .delete-buttons {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<h1 class="page-title">Users</h1>
+
+<div id="usersGrid" class="users-grid">
+  <!-- Users loaded via JS -->
+</div>
+
+<!-- USER DETAIL MODAL -->
+<div id="userModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">User Details</h2>
+      <button class="close-btn" id="closeUserModal">x</button>
+    </div>
+
+    <div class="user-details">
+      <div class="detail-row">
+        <span class="detail-label">ID:</span>
+        <span class="detail-value" id="modalId"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Username:</span>
+        <span class="detail-value" id="modalUsername"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Email:</span>
+        <span class="detail-value" id="modalEmail"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Role:</span>
+        <select id="modalRole" class="form-select">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Status:</span>
+        <button id="toggleStatusBtn" class="status-toggle enable">Enable</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="deleteUserBtn" class="btn-delete-user">Delete User</button>
+      <button id="saveUserBtn" class="btn-save-user">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div id="deleteConfirmModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Delete User</h3>
+      <button class="close-btn" id="closeDeleteModal">x</button>
+    </div>
+    <p class="delete-warning">
+      Permanently delete <strong id="deleteUserName" class="delete-user-name"></strong>?<br>
+      This <strong>cannot be undone</strong>.
+    </p>
+    <div class="delete-buttons">
+      <button class="btn-cancel-delete" id="cancelDeleteBtn">Cancel</button>
+      <button class="btn-confirm-delete" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- GLOBALS ---------- */
+let currentUserId = null;
+let deleteUserId = null;
+
+/* ---------- JWT HELPER ---------- */
+function getToken() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        alert('JWT missing. Please log in again.');
+        window.location.href = '/';
+        throw new Error('JWT missing');
+    }
+    return token;
+}
+
+/* ---------- LOAD USERS ---------- */
+async function loadUsers() {
+    try {
+        const token = getToken();
+        const res = await fetch('/admin/api/users', {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Failed to load users');
+        const users = await res.json();
+        renderUsers(users);
+    } catch (err) {
+        console.error(err);
+        document.getElementById("usersGrid").innerHTML =
+            `<p style="grid-column:1/-1;text-align:center;color:#ef4444;font-weight:600;">Failed to load users</p>`;
+    }
+}
+
+/* ---------- RENDER USER CARDS ---------- */
+function renderUsers(users) {
+    const grid = document.getElementById('usersGrid');
+    if (!users || users.length === 0) {
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--color-text-muted);font-size:1.1rem;">No users found.</p>`;
+        return;
+    }
+
+    grid.innerHTML = users.map(u => `
+        <div class="user-card" onclick="openUserModal(${u.id})">
+          <div class="user-name">${escapeHtml(u.username)}</div>
+          <div class="user-email">${escapeHtml(u.email)}</div>
+          <div class="user-badges">
+            <span class="badge ${u.role === 'admin' ? 'admin' : 'user'}">${u.role}</span>
+            <span class="badge ${u.is_active ? 'active' : 'inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span>
+          </div>
+          <div class="card-actions">
+            <button onclick="event.stopPropagation(); openUserModal(${u.id})" class="btn-edit">Edit</button>
+            <button onclick="event.stopPropagation(); openDeleteModal(${u.id}, '${escapeHtml(u.username)}')" class="btn-delete">Delete</button>
+          </div>
+        </div>
+    `).join('');
+}
+
+/* ---------- ESCAPE HTML ---------- */
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+/* ---------- OPEN USER MODAL ---------- */
+async function openUserModal(id) {
+    try {
+        const token = getToken();
+        const res = await fetch(`/admin/api/users/${id}`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('User not found');
+        const user = await res.json();
+
+        currentUserId = id;
+        document.getElementById('modalId').textContent = user.id;
+        document.getElementById('modalUsername').textContent = escapeHtml(user.username);
+        document.getElementById('modalEmail').textContent = escapeHtml(user.email);
+        document.getElementById('modalRole').value = user.role;
+
+        const btn = document.getElementById('toggleStatusBtn');
+        if (user.is_active) {
+            btn.textContent = 'Disable';
+            btn.className = 'status-toggle disable';
+        } else {
+            btn.textContent = 'Enable';
+            btn.className = 'status-toggle enable';
+        }
+
+        document.getElementById('userModal').classList.add('show');
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+/* ---------- SAVE USER CHANGES ---------- */
+document.getElementById('saveUserBtn').onclick = async () => {
+    if (!currentUserId) return;
+
+    try {
+        const token = getToken();
+        const role = document.getElementById('modalRole').value;
+        const isActive = document.getElementById('toggleStatusBtn').textContent === 'Disable';
+
+        const res = await fetch(`/admin/api/users/${currentUserId}`, {
+            method: 'PATCH',
+            headers: { 
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ role, is_active: isActive })
+        });
+
+        if (!res.ok) {
+            const json = await res.json();
+            throw new Error(json.error || 'Failed to update user');
+        }
+
+        document.getElementById('userModal').classList.remove('show');
+        loadUsers();
+    } catch (err) {
+        alert(err.message);
+    }
+};
+
+/* ---------- TOGGLE STATUS BUTTON ---------- */
+document.getElementById('toggleStatusBtn').onclick = (e) => {
+    e.stopPropagation();
+    const btn = e.target;
+    if (btn.textContent === 'Disable') {
+        btn.textContent = 'Enable';
+        btn.className = 'status-toggle enable';
+    } else {
+        btn.textContent = 'Disable';
+        btn.className = 'status-toggle disable';
+    }
+};
+
+/* ---------- DELETE USER ---------- */
+function openDeleteModal(id, username) {
+    deleteUserId = id;
+    document.getElementById('deleteUserName').textContent = username;
+    document.getElementById('deleteConfirmModal').classList.add('show');
+}
+
+document.getElementById('cancelDeleteBtn').onclick = () => {
+    document.getElementById('deleteConfirmModal').classList.remove('show');
+    deleteUserId = null;
+};
+
+document.getElementById('confirmDeleteBtn').onclick = async () => {
+    if (!deleteUserId) return;
+
+    try {
+        const token = getToken();
+        const res = await fetch(`/admin/api/users/${deleteUserId}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) {
+            const json = await res.json();
+            throw new Error(json.error || 'Failed to delete user');
+        }
+        document.getElementById('deleteConfirmModal').classList.remove('show');
+        deleteUserId = null;
+        loadUsers();
+    } catch (err) {
+        alert(err.message);
+    }
+};
+
+/* ---------- MODAL CLOSE HANDLERS ---------- */
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+    if (id === 'userModal') currentUserId = null;
+    if (id === 'deleteConfirmModal') deleteUserId = null;
+}
+
+document.getElementById('closeUserModal').onclick = () => closeModal('userModal');
+document.getElementById('closeDeleteModal').onclick = () => closeModal('deleteConfirmModal');
+
+window.onclick = (e) => {
+    if (e.target.id === 'userModal') closeModal('userModal');
+    if (e.target.id === 'deleteConfirmModal') closeModal('deleteConfirmModal');
+};
+
+/* ---------- INIT ---------- */
+document.addEventListener('DOMContentLoaded', loadUsers);
+</script>
+{% endblock %}

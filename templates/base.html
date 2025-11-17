@@ -1,0 +1,841 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Mini Mart{% endblock %}</title>
+
+  <!-- Google Font: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================
+       Design Tokens - Fresh Modern Mart Theme
+    ========================== */
+    :root {
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --color-bg: #fafafa;
+      --color-surface: #ffffff;
+      --color-surface-alt: #f1f5f9;
+      --color-text: #0f172a;
+      --color-text-muted: #64748b;
+      --color-primary: #10b981;
+      --color-primary-light: #34d399;
+      --color-primary-shadow: rgba(16, 185, 129, 0.25);
+      --color-secondary: #3b82f6;
+      --color-danger: #ef4444;
+      --color-border: #e2e8f0;
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --navbar-height: 76px;
+      --gradient-primary: linear-gradient(135deg, #10b981, #34d399);
+      --gradient-secondary: linear-gradient(135deg, #3b82f6, #60a5fa);
+      --glow-primary: 0 0 20px rgba(16, 185, 129, 0.3);
+      --glow-secondary: 0 0 20px rgba(59, 130, 246, 0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { 
+      margin: 0; 
+      font-family: var(--font-family); 
+      background: var(--color-bg); 
+      color: var(--color-text); 
+      line-height: 1.6; 
+      background-image: 
+        radial-gradient(circle at 15% 25%, rgba(16, 185, 129, 0.06) 0%, transparent 30%),
+        radial-gradient(circle at 85% 75%, rgba(59, 130, 246, 0.04) 0%, transparent 30%);
+    }
+
+    /* =========================
+       Navbar - Clean Glass with Subtle Lift
+    ========================== */
+    .navbar {
+      height: var(--navbar-height);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .navbar__brand {
+      font-size: 1.85rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+      letter-spacing: -0.8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .navbar__brand::after {
+      content: 'Cart';
+      font-size: 1.2rem;
+      background: var(--gradient-secondary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .navbar__right {
+      display: flex;
+      align-items: center;
+      gap: 1.8rem;
+    }
+
+    /* =========================
+       Desktop Menu - Smooth Underline
+    ========================== */
+    .desktop-menu {
+      display: none;
+      gap: 2.6rem;
+      align-items: center;
+    }
+    .desktop-menu__link {
+      color: var(--color-text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.98rem;
+      position: relative;
+      padding: 0.5rem 0;
+      transition: var(--transition);
+    }
+    .desktop-menu__link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2.5px;
+      background: var(--gradient-primary);
+      border-radius: 2px;
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+    .desktop-menu__link:hover {
+      color: var(--color-primary);
+    }
+    .desktop-menu__link:hover::after {
+      width: 100%;
+    }
+
+    .cart-link {
+      position: relative;
+    }
+
+    /* =========================
+       Profile Button - Fresh Gradient
+    ========================== */
+    .profile-btn {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 0.7rem 1.6rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      box-shadow: 0 4px 15px var(--color-primary-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      transition: left 0.7s;
+    }
+
+    .profile-btn:hover::before {
+      left: 100%;
+    }
+
+    .profile-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--glow-primary), 0 10px 25px var(--color-primary-shadow);
+    }
+
+    .profile-btn .caret {
+      font-size: 0.75rem;
+      transition: transform var(--transition);
+    }
+
+    .profile-btn.open .caret {
+      transform: rotate(180deg);
+    }
+
+    /* =========================
+       Login CTA - Secondary Blue
+    ========================== */
+    .navbar__link--cta {
+      background: var(--gradient-secondary);
+      color: white;
+      border: none;
+      padding: 0.7rem 1.7rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .navbar__link--cta:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--glow-secondary), 0 10px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    /* =========================
+       Mobile Menu Toggle
+    ========================== */
+    .menu-toggle {
+      display: none;
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--color-text);
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .menu-toggle:hover {
+      background: var(--color-surface-alt);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    /* =========================
+       Mobile Menu - Expand Down
+    ========================== */
+    .mobile-menu {
+      position: absolute;
+      top: var(--navbar-height);
+      left: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--color-border);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mobile-menu.open { max-height: 600px; }
+
+    .mobile-menu__list { list-style: none; padding: 0; margin: 0; }
+    .mobile-menu__item { border-bottom: 1px solid var(--color-border); }
+    .mobile-menu__link {
+      display: block;
+      padding: 1.3rem 2.5rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+      position: relative;
+    }
+    .mobile-menu__link:hover {
+      background: rgba(16, 185, 129, 0.08);
+      color: var(--color-primary);
+      padding-left: 3.2rem;
+    }
+
+    /* =========================
+       Profile Dropdown - Clean Card
+    ========================== */
+    .profile-dropdown {
+      position: relative;
+    }
+    #profileDropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--color-surface);
+      min-width: 190px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+      z-index: 1000;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    #profileDropdown.show { display: block; }
+    #profileDropdown a {
+      display: block;
+      padding: 0.95rem 1.3rem;
+      color: var(--color-text);
+      text-decoration: none;
+      font-size: 0.94rem;
+      transition: var(--transition);
+      border-bottom: 1px solid var(--color-border);
+    }
+    #profileDropdown a:last-child { border-bottom: none; }
+    #profileDropdown a:hover { 
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--color-primary);
+      padding-left: 1.6rem;
+    }
+
+    /* =========================
+       Logout Modal - Fresh & Friendly
+    ========================== */
+    #logoutModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(15, 15, 20, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #logoutModal.show { 
+      display: flex; 
+      opacity: 1;
+    }
+    .modal-content {
+      background: var(--color-surface);
+      padding: 2.8rem;
+      border-radius: var(--radius-md);
+      width: 90%;
+      max-width: 480px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+      border: 1px solid var(--color-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-content::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 5px;
+      background: var(--gradient-primary);
+    }
+
+    .modal-content h3 {
+      margin: 0 0 1.2rem;
+      font-size: 1.55rem;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+    .modal-content p {
+      margin: 0 0 2.2rem;
+      color: var(--color-text-muted);
+      font-size: 1.02rem;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+    }
+    .btn-cancel {
+      background: var(--color-surface-alt);
+      color: var(--color-text);
+      padding: 0.85rem 1.9rem;
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .btn-cancel:hover {
+      background: #e2e8f0;
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    .btn-confirm {
+      background: var(--gradient-primary);
+      color: white;
+      padding: 0.85rem 1.9rem;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+      box-shadow: 0 4px 15px var(--color-primary-shadow);
+    }
+    .btn-confirm:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--glow-primary), 0 10px 25px var(--color-primary-shadow);
+    }
+
+    /* =========================
+       Content & Footer
+    ========================== */
+    .content {
+      padding: 2.5rem;
+      min-height: calc(100vh - var(--navbar-height));
+      background: var(--color-bg);
+    }
+
+    /* =========================
+       FOOTER - Clean Mart Style
+    ========================== */
+    .site-footer {
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      font-family: var(--font-family);
+      font-size: 0.94rem;
+      margin-top: 5rem;
+      border-top: 1px solid var(--color-border);
+      position: relative;
+    }
+
+    .site-footer::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+    }
+
+    .footer-content {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 3.5rem 2.5rem 2.5rem;
+      display: grid;
+      grid-template-columns: 2.3fr 1fr 1fr 1.6fr;
+      gap: 2.5rem;
+    }
+
+    .footer-brand .footer-logo {
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .footer-brand .footer-tagline {
+      margin: 1rem 0 0;
+      font-size: 0.94rem;
+      color: #64748b;
+      max-width: 320px;
+      line-height: 1.55;
+    }
+
+    .footer-links h4 {
+      color: var(--color-text);
+      margin: 0 0 1.2rem;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .footer-links ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .footer-links a {
+      color: var(--color-text-muted);
+      text-decoration: none;
+      display: block;
+      padding: 0.5rem 0;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .footer-links a:hover {
+      color: var(--color-primary);
+      padding-left: 6px;
+    }
+
+    .footer-newsletter h4 {
+      color: var(--color-text);
+      margin: 0 0 0.6rem;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .footer-newsletter p {
+      margin: 0 0 1.2rem;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0.6rem;
+      max-width: 300px;
+    }
+
+    .newsletter-form input {
+      flex: 1;
+      padding: 0.78rem 1.2rem;
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      background: var(--color-surface-alt);
+      color: var(--color-text);
+      font-size: 0.94rem;
+      transition: var(--transition);
+    }
+
+    .newsletter-form input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .newsletter-form input::placeholder {
+      color: #94a3b8;
+    }
+
+    .newsletter-form button {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 0 1.5rem;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 15px var(--color-primary-shadow);
+    }
+
+    .newsletter-form button:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow-primary), 0 8px 20px var(--color-primary-shadow);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--color-border);
+      padding: 1.5rem 2.5rem;
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .footer-social a {
+      color: var(--color-text-muted);
+      margin-left: 1.3rem;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 1.15rem;
+      transition: var(--transition);
+    }
+
+    .footer-social a:hover {
+      color: var(--color-primary);
+      transform: scale(1.15);
+    }
+
+    /* =========================
+       Responsive
+    ========================== */
+    @media (max-width: 768px) {
+      .menu-toggle { display: flex; }
+      .desktop-menu { display: none; }
+      .navbar { padding: 0 1.5rem; }
+      .navbar__brand { font-size: 1.65rem; }
+
+      .footer-content {
+        grid-template-columns: 1fr;
+        padding: 2.5rem 1.8rem;
+        text-align: center;
+        gap: 2.2rem;
+      }
+
+      .footer-brand .footer-tagline {
+        margin: 1rem auto 2rem;
+        max-width: 100%;
+      }
+
+      .newsletter-form {
+        max-width: 100%;
+        flex-direction: column;
+      }
+
+      .newsletter-form button {
+        padding: 0.78rem;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 1.3rem;
+        text-align: center;
+        padding: 1.8rem 1.5rem;
+      }
+
+      .footer-social {
+        order: -1;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .menu-toggle { display: none; }
+      .mobile-menu { display: none; }
+      .desktop-menu { display: flex; }
+    }
+
+    /* Cart Count Badge */
+    .cart-count {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: var(--gradient-primary);
+      color: white;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      min-width: 20px;
+      text-align: center;
+      box-shadow: var(--glow-primary);
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div style="display: flex; align-items: center; gap: 1.2rem;">
+      <button class="menu-toggle" id="menuToggle">Menu</button>
+      <a href="/" class="navbar__brand">Mini Mart</a>
+    </div>
+
+    <!-- Desktop Menu -->
+    <nav class="desktop-menu">
+      <a href="/" class="desktop-menu__link">Home</a>
+      <a href="/shop" class="desktop-menu__link">Shop</a>
+      <a href="/about" class="desktop-menu__link">About</a>
+      <a href="/cart" class="desktop-menu__link cart-link">Cart</a>
+    </nav>
+
+    <!-- Auth Area -->
+    <div class="navbar__right" id="authContainer">
+      <a href="/login" class="navbar__link--cta">Login</a>
+    </div>
+  </header>
+
+  <!-- Mobile Menu -->
+  <nav class="mobile-menu" id="mobileMenu">
+    <ul class="mobile-menu__list">
+      <li class="mobile-menu__item"><a href="/" class="mobile-menu__link">Home</a></li>
+      <li class="mobile-menu__item"><a href="/shop" class="mobile-menu__link">Shop</a></li>
+      <li class="mobile-menu__item"><a href="/about" class="mobile-menu__link">About</a></li>
+      <li class="mobile-menu__item"><a href="/cart" class="mobile-menu__link cart-link">Cart</a></li>
+    </ul>
+  </nav>
+
+  <!-- Logout Modal -->
+  <div id="logoutModal">
+    <div class="modal-content">
+      <h3>Confirm Logout</h3>
+      <p>Are you sure you want to log out?</p>
+      <div class="modal-buttons">
+        <button class="btn-cancel" id="cancelLogout">Cancel</button>
+        <button class="btn-confirm" id="confirmLogout">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <!-- Brand & Description -->
+      <div class="footer-brand">
+        <a href="/" class="footer-logo">Mini Mart</a>
+        <p class="footer-tagline">Fresh products, fast delivery, unbeatable prices. Your neighborhood store, online.</p>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/shop">Shop</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/cart">Cart</a></li>
+        </ul>
+      </div>
+
+      <!-- Customer Care -->
+      <div class="footer-links">
+        <h4>Customer Care</h4>
+        <ul>
+          <li><a href="/contact">Contact Us</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/shipping">Shipping Info</a></li>
+          <li><a href="/returns">Returns</a></li>
+        </ul>
+      </div>
+
+      <!-- Newsletter -->
+      <div class="footer-newsletter">
+        <h4>Stay Updated</h4>
+        <p>Get the latest deals and updates.</p>
+        <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Subscribed!');">
+          <input type="email" placeholder="Your email" required />
+          <button type="submit">Subscribe</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="footer-bottom">
+      <p>© <span id="year"></span> Mini Mart. All rights reserved.</p>
+      <div class="footer-social">
+        <a href="#" aria-label="Facebook">FB</a>
+        <a href="#" aria-label="Instagram">IG</a>
+        <a href="#" aria-label="Twitter">TW</a>
+      </div>
+    </div>
+  </footer>
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const authContainer = document.getElementById("authContainer");
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    // Mobile menu
+    menuToggle.addEventListener("click", () => mobileMenu.classList.toggle("open"));
+    document.querySelector(".content").addEventListener("click", () => {
+      if (mobileMenu.classList.contains("open")) mobileMenu.classList.remove("open");
+    });
+
+    // === AUTH: Replace Login with Profile Button ===
+    const token = localStorage.getItem("jwtToken") || localStorage.getItem("token");
+
+    if (token) {
+      let username = "User";
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        username = payload.identity || payload.sub || "User";
+      } catch (e) {}
+
+      authContainer.innerHTML = `
+        <div class="profile-dropdown">
+          <button class="profile-btn" id="profileBtn">
+            ${username} <span class="caret">Down</span>
+          </button>
+          <div id="profileDropdown">
+            <a href="/reset-password">Reset Password</a>
+            <a href="#" id="logoutTrigger">Logout</a>
+          </div>
+        </div>
+      `;
+
+      const profileBtn = document.getElementById("profileBtn");
+      const dropdown = document.getElementById("profileDropdown");
+
+      profileBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        profileBtn.classList.toggle("open");
+        dropdown.classList.toggle("show");
+      });
+
+      document.addEventListener("click", () => {
+        profileBtn.classList.remove("open");
+        dropdown.classList.remove("show");
+      });
+    }
+
+    // === LOGOUT MODAL ===
+    const modal = document.getElementById("logoutModal");
+    const cancelBtn = document.getElementById("cancelLogout");
+    const confirmBtn = document.getElementById("confirmLogout");
+
+    document.body.addEventListener("click", (e) => {
+      if (e.target.id === "logoutTrigger") {
+        e.preventDefault();
+        modal.classList.add("show");
+      }
+    });
+
+    cancelBtn.addEventListener("click", () => modal.classList.remove("show"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("show");
+    });
+
+    confirmBtn.addEventListener("click", async () => {
+      try {
+        await fetch("/auth/logout", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+      } catch (e) {}
+      localStorage.clear();
+      window.location.href = "/";
+    });
+  });
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+<script>
+  /* ---------- GLOBAL CART BADGE ---------- */
+  function updateCartCount() {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    document.querySelectorAll('.cart-link').forEach(link => {
+      let countSpan = link.querySelector('.cart-count');
+      if (!countSpan) {
+        countSpan = document.createElement('sup');
+        countSpan.className = 'cart-count';
+        link.appendChild(countSpan);
+      }
+      countSpan.textContent = totalItems > 0 ? totalItems : '';
+      countSpan.style.display = totalItems > 0 ? 'inline' : 'none';
+    });
+  }
+
+  window.updateCartCount = updateCartCount;
+  document.addEventListener('DOMContentLoaded', updateCartCount);
+</script>
+{% endblock %}
+</body>
+</html>

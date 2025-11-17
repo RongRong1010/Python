@@ -1,0 +1,529 @@
+{% extends "base.html" %}
+{% block title %}Your Cart - Mini Mart{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --cart-max-width: 1000px;
+    --item-gap: 1.8rem;
+    --card-radius: 20px;
+    --shadow-normal: 0 8px 24px -6px rgba(0,0,0,0.08), 0 4px 12px -6px rgba(0,0,0,0.06);
+    --shadow-hover: 0 20px 50px -12px rgba(0,0,0,0.15), 0 10px 25px -10px rgba(0,0,0,0.1);
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .cart-container {
+    max-width: var(--cart-max-width);
+    margin: 2.5rem auto;
+    background: var(--color-surface);
+    padding: 2.2rem;
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow-normal);
+    border: 1px solid var(--color-border);
+  }
+
+  .cart-title {
+    font-size: 2.1rem;
+    font-weight: 800;
+    margin: 0 0 1.8rem;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.6px;
+  }
+
+  .cart-empty {
+    text-align: center;
+    padding: 4.5rem 1.5rem;
+    font-size: 1.2rem;
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .cart-empty a {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 0.5rem;
+  }
+
+  .cart-empty a:hover {
+    text-decoration: underline;
+  }
+
+  /* ========================================
+     CART ITEM – Enhanced Layout
+  ======================================== */
+  .cart-item {
+    display: flex;
+    align-items: center;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--color-border);
+    gap: var(--item-gap);
+    transition: var(--transition);
+    position: relative;
+  }
+
+  .cart-item:last-child {
+    border-bottom: none;
+  }
+
+  .cart-item:hover {
+    background: rgba(16, 185, 129, 0.04);
+    border-radius: 16px;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    margin: 0 -0.5rem;
+  }
+
+  .cart-item img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 16px;
+    background: #f8fafc;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: transform 0.4s ease;
+  }
+
+  .cart-item:hover img {
+    transform: scale(1.05);
+  }
+
+  .cart-item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .cart-item-name {
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 0.4rem;
+    line-height: 1.35;
+  }
+
+  .cart-price {
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .cart-qty {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--color-surface-alt);
+    padding: 0.4rem;
+    border-radius: 14px;
+    border: 1.5px solid var(--color-border);
+    width: fit-content;
+  }
+
+  .qty-btn {
+    background: transparent;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+  }
+
+  .qty-btn:hover {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--color-primary);
+  }
+
+  .qty-btn:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .qty-value {
+    min-width: 36px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .remove-btn {
+    background: var(--color-danger);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.3rem;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.94rem;
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+  }
+
+  .remove-btn:hover {
+    background: #ef4444;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+  }
+
+  /* ========================================
+     CART SUMMARY – Sticky & Bold
+  ======================================== */
+  .cart-summary {
+    margin-top: 2.5rem;
+    text-align: right;
+    background: var(--color-surface-alt);
+    padding: 1.8rem 2rem;
+    border-radius: 16px;
+    border: 1.5px solid var(--color-border);
+  }
+
+  .cart-summary h3 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin: 0 0 1rem;
+    color: var(--color-text);
+  }
+
+  .total-price {
+    font-size: 2rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .checkout-btn {
+    margin-top: 1.2rem;
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    padding: 1rem 2.2rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 6px 18px var(--color-primary-shadow);
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+  }
+
+  .checkout-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    transition: left 0.7s;
+  }
+
+  .checkout-btn:hover::before {
+    left: 100%;
+  }
+
+  .checkout-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px var(--color-primary-shadow);
+  }
+
+  .checkout-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* ========================================
+     REMOVE CONFIRMATION MODAL – Fresh
+  ======================================== */
+  #removeModal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 15, 20, 0.88);
+    backdrop-filter: blur(12px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  #removeModal.show {
+    display: flex;
+    opacity: 1;
+  }
+
+  .modal-box {
+    background: var(--color-surface);
+    padding: 2.5rem 2rem;
+    border-radius: var(--card-radius);
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+    border: 1px solid var(--color-border);
+    animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 5px;
+    background: var(--gradient-primary);
+  }
+
+  @keyframes modalPop {
+    0% { transform: scale(0.7) translateY(50px); opacity: 0; }
+    70% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-box p {
+    font-size: 1.1rem;
+    color: var(--color-text);
+    margin: 0 0 1.8rem;
+    font-weight: 600;
+  }
+
+  .modal-box button {
+    padding: 0.85rem 1.6rem;
+    border-radius: 14px;
+    border: none;
+    font-weight: 700;
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: var(--transition);
+    min-width: 110px;
+  }
+
+  .cancel-btn {
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    border: 1.5px solid var(--color-border);
+  }
+
+  .cancel-btn:hover {
+    background: #e2e8f0;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .confirm-btn {
+    background: var(--color-danger);
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+  }
+
+  .confirm-btn:hover {
+    background: #ef4444;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .cart-container {
+      margin: 1.5rem auto;
+      padding: 1.8rem;
+    }
+    .cart-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.2rem 0;
+    }
+    .cart-item:hover {
+      margin: 0;
+      padding: 1.2rem 0;
+    }
+    .cart-item img {
+      width: 100%;
+      height: 180px;
+      border-radius: 16px;
+    }
+    .cart-qty {
+      width: 100%;
+      justify-content: center;
+    }
+    .remove-btn {
+      width: 100%;
+    }
+    .cart-summary {
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .checkout-btn {
+      padding: 1rem;
+      font-size: 1.05rem;
+    }
+  }
+</style>
+
+<div class="cart-container">
+  <h2 class="cart-title">Your Cart</h2>
+  <div id="cartItems"></div>
+  <div class="cart-summary">
+    <h3>Total: <span class="total-price">$<span id="cartTotal">0.00</span></span></h3>
+    <button class="checkout-btn" id="checkoutBtn">
+      Proceed to Checkout
+    </button>
+  </div>
+</div>
+
+<!-- Remove Confirmation Modal -->
+<div id="removeModal">
+  <div class="modal-box">
+    <p>Are you sure you want to remove this item from your cart?</p>
+    <button class="cancel-btn" id="cancelRemove">Cancel</button>
+    <button class="confirm-btn" id="confirmRemove">Remove</button>
+  </div>
+</div>
+
+<script>
+let itemToRemoveId = null;
+
+function loadCart() {
+  const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+  const cartItemsDiv = document.getElementById("cartItems");
+  const totalEl = document.getElementById("cartTotal");
+  const checkoutBtn = document.getElementById("checkoutBtn");
+
+  if (cart.length === 0) {
+    cartItemsDiv.innerHTML = `
+      <div class="cart-empty">
+        Your cart is empty.<br>
+        <a href="/shop">Continue shopping</a>
+      </div>`;
+    totalEl.textContent = "0.00";
+    checkoutBtn.disabled = true;
+    updateCartCount();
+    return;
+  }
+
+  checkoutBtn.disabled = false;
+  let html = "";
+  let total = 0;
+
+  cart.forEach(item => {
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+
+    const imgSrc = item.image ? `/static/images/${item.image}` : '/static/no-image.png';
+
+    html += `
+      <div class="cart-item" data-id="${item.id}">
+        <img src="${imgSrc}" 
+             onerror="this.src='/static/no-image.png'" 
+             alt="${escapeHtml(item.name)}">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${escapeHtml(item.name)}</div>
+          <div class="cart-price">$${Number(item.price).toFixed(2)} each</div>
+        </div>
+
+        <div class="cart-qty">
+          <button class="qty-btn" onclick="changeQty(${item.id}, -1)" ${item.quantity === 1 ? 'disabled' : ''}>Minus</button>
+          <span class="qty-value">${item.quantity}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id}, 1)">Plus</button>
+        </div>
+
+        <button class="remove-btn" onclick="confirmRemove(${item.id})">
+          Remove
+        </button>
+      </div>
+    `;
+  });
+
+  cartItemsDiv.innerHTML = html;
+  totalEl.textContent = total.toFixed(2);
+  updateCartCount();
+}
+
+function changeQty(id, amount) {
+  let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+  cart = cart.map(item => {
+    if (item.id === id) {
+      const newQty = item.quantity + amount;
+      return { ...item, quantity: Math.max(1, newQty) };
+    }
+    return item;
+  });
+  localStorage.setItem("cart", JSON.stringify(cart));
+  loadCart();
+}
+
+function confirmRemove(id) {
+  itemToRemoveId = id;
+  const modal = document.getElementById("removeModal");
+  modal.classList.add("show");
+}
+
+document.getElementById("cancelRemove").addEventListener("click", () => {
+  const modal = document.getElementById("removeModal");
+  modal.classList.remove("show");
+  itemToRemoveId = null;
+});
+
+document.getElementById("confirmRemove").addEventListener("click", () => {
+  if (itemToRemoveId !== null) {
+    let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+    cart = cart.filter(item => item.id !== itemToRemoveId);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    itemToRemoveId = null;
+    const modal = document.getElementById("removeModal");
+    modal.classList.remove("show");
+    loadCart();
+  }
+});
+
+// Close modal on outside click
+document.getElementById("removeModal").addEventListener("click", (e) => {
+  if (e.target === document.getElementById("removeModal")) {
+    document.getElementById("cancelRemove").click();
+  }
+});
+
+// Checkout button
+document.getElementById("checkoutBtn").addEventListener("click", () => {
+  const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+  if (cart.length > 0) {
+    window.location.href = '/checkout';
+  }
+});
+
+// XSS-safe
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// Initialize
+document.addEventListener("DOMContentLoaded", () => {
+  loadCart();
+  if (typeof window.updateCartCount === 'function') {
+    window.updateCartCount();
+  }
+});
+</script>
+{% endblock %}
